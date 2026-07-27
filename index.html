@@ -80,7 +80,6 @@ body{
   box-shadow: var(--shadow-soft);
   transition: transform .25s cubic-bezier(.5,1.8,.5,1), border-radius .25s ease, box-shadow .2s ease;
   cursor:pointer;
-  font-size: .95rem;
 }
 .nav-blob .emoji{ font-size:1.15em; }
 
@@ -102,6 +101,7 @@ body{
 .nav-blob:nth-child(3){ --blob-color: var(--purple); }
 .nav-blob:nth-child(4){ --blob-color: var(--pink); }
 .nav-blob:nth-child(5){ --blob-color: var(--purple-deep); }
+.nav-blob:nth-child(6){ --blob-color: var(--pink-deep); }
 .nav-blob.is-current{ --blob-color: var(--purple-deep) !important; }
 
 /* ---------------- page sections ---------------- */
@@ -220,7 +220,6 @@ body{
   .cute-table tbody td:last-child {
     border-bottom: none;
   }
-  /* 各項目の見出しを左側に表示 */
   .cute-table tbody td::before {
     content: attr(data-label);
     font-weight: 700;
@@ -281,6 +280,7 @@ body{
 
     <ul class="nav-blobs">
       <li><button class="nav-blob" type="button" data-page="system"><span class="emoji">🧩</span>システム</button></li>
+      <li><button class="nav-blob" type="button" data-page="weapons"><span class="emoji">🗡️</span>武器ステータス</button></li>
       <li><button class="nav-blob" type="button" data-page="mobs"><span class="emoji">🐰</span>モブ</button></li>
       <li><button class="nav-blob" type="button" data-page="skills"><span class="emoji">✨</span>スキル</button></li>
       <li><button class="nav-blob" type="button" data-page="ores"><span class="emoji">💎</span>鉱石</button></li>
@@ -310,6 +310,11 @@ body{
           <div class="img-slot small"><img src="images/cat.png" alt="ねこのイラスト"></div>
           <h3>🧩 システム</h3>
           <p>毎シーズン特有のバニラにはない新機能の紹介</p>
+        </a>
+        <a class="card" href="#weapons" data-page="weapons">
+          <div class="img-slot small"><img src="images/cat.png" alt="ねこのイラスト"></div>
+          <h3>🗡️ 武器ステータス</h3>
+          <p>バニラ武器の鍛造設定とステータス補正値一覧</p>
         </a>
         <a class="card" href="#mobs" data-page="mobs">
           <div class="img-slot small"><img src="images/cat.png" alt="ねこのイラスト"></div>
@@ -410,6 +415,88 @@ body{
                 <td data-label="アイテム"><code>minecraft:dirt</code></td>
                 <td data-label="重み">25 / 25 / 25 / 25</td>
                 <td data-label="範囲">-5.0 〜 15.0</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ WEAPONS (追加セクション) ============ -->
+    <section class="page" id="page-weapons" data-page="weapons" hidden>
+      <div class="hero">
+        <span class="eyebrow">Weapon Config</span>
+        <h1>🗡️ バニラ武器 鍛造設定一覧</h1>
+        <p>鍛造によって付与される基本ステータスの抽選範囲設定です。</p>
+      </div>
+
+      <div class="section-block">
+        <div class="img-slot">
+          <img src="images/cat.png" alt="ねこのイラスト">
+        </div>
+        <h2>⚔️ 武器パラメータ構成表</h2>
+        <p>キャット強化時に付与される基本ステータスの最小値〜最大値一覧です。</p>
+
+        <div class="table-wrapper">
+          <table class="cute-table">
+            <thead>
+              <tr>
+                <th>武器名</th>
+                <th>バニラ威力</th>
+                <th>基礎攻撃力倍率</th>
+                <th>会心率 (CR)</th>
+                <th>会心ダメージ (CD)</th>
+                <th>属性値 (Elem)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-label="武器名">木の剣 (wooden_sword)</td>
+                <td data-label="バニラ威力">4</td>
+                <td data-label="基礎攻撃倍率">100% 〜 110%</td>
+                <td data-label="会心率">1.0% 〜 5.0%</td>
+                <td data-label="会心ダメージ">110% 〜 120%</td>
+                <td data-label="属性値">10 〜 20</td>
+              </tr>
+              <tr>
+                <td data-label="武器名">石の剣 (stone_sword)</td>
+                <td data-label="バニラ威力">5</td>
+                <td data-label="基礎攻撃倍率">105% 〜 120%</td>
+                <td data-label="会心率">2.0% 〜 7.0%</td>
+                <td data-label="会心ダメージ">115% 〜 130%</td>
+                <td data-label="属性値">15 〜 30</td>
+              </tr>
+              <tr>
+                <td data-label="武器名">鉄の剣 (iron_sword)</td>
+                <td data-label="バニラ威力">6</td>
+                <td data-label="基礎攻撃倍率">110% 〜 130%</td>
+                <td data-label="会心率">3.0% 〜 10.0%</td>
+                <td data-label="会心ダメージ">120% 〜 140%</td>
+                <td data-label="属性値">25 〜 50</td>
+              </tr>
+              <tr>
+                <td data-label="武器名">金の剣 (golden_sword)</td>
+                <td data-label="バニラ威力">4</td>
+                <td data-label="基礎攻撃倍率">100% 〜 115%</td>
+                <td data-label="会心率">10.0% 〜 20.0%</td>
+                <td data-label="会心ダメージ">130% 〜 160%</td>
+                <td data-label="属性値">20 〜 45</td>
+              </tr>
+              <tr>
+                <td data-label="武器名">ダイヤの剣 (diamond_sword)</td>
+                <td data-label="バニラ威力">7</td>
+                <td data-label="基礎攻撃倍率">120% 〜 150%</td>
+                <td data-label="会心率">5.0% 〜 15.0%</td>
+                <td data-label="会心ダメージ">130% 〜 160%</td>
+                <td data-label="属性値">40 〜 70</td>
+              </tr>
+              <tr>
+                <td data-label="武器名">ネザライトの剣 (netherite_sword)</td>
+                <td data-label="バニラ威力">8</td>
+                <td data-label="基礎攻撃倍率">135% 〜 180%</td>
+                <td data-label="会心率">8.0% 〜 20.0%</td>
+                <td data-label="会心ダメージ">140% 〜 180%</td>
+                <td data-label="属性値">60 〜 100</td>
               </tr>
             </tbody>
           </table>
