@@ -51,7 +51,7 @@ body{
   *{ animation: none !important; transition: none !important; }
 }
 
-.page-wrap{ max-width: 1080px; margin: 0 auto; padding: 24px 20px 60px; position: relative; }
+.page-wrap{ max-width: 1080px; margin: 0 auto; padding: 24px 16px 60px; position: relative; }
 
 /* ---------------- header / logo ---------------- */
 .site-header{ text-align: center; padding: 18px 10px 8px; }
@@ -67,12 +67,12 @@ body{
 .logo small{ display:block; font-family: var(--font-body); font-weight: 500; font-size: .5em; color: var(--ink-soft); }
 
 /* ---------------- nav: slime blob buttons ---------------- */
-.nav-blobs{ list-style:none; display:flex; flex-wrap:wrap; justify-content:center; gap: 14px; margin: 22px 0 10px; padding: 0; }
+.nav-blobs{ list-style:none; display:flex; flex-wrap:wrap; justify-content:center; gap: 10px; margin: 22px 0 10px; padding: 0; }
 
 .nav-blob{
   --blob-color: var(--pink);
   position:relative; display:flex; align-items:center; gap:8px;
-  padding: 12px 22px 14px;
+  padding: 10px 18px 12px;
   font-family: var(--font-display); font-weight: 700; font-size: .95rem;
   color: var(--white); text-decoration:none;
   background: var(--blob-color); border: none;
@@ -133,7 +133,7 @@ body{
 .card ul li{ margin-bottom: 4px; }
 
 .section-block{
-  background: var(--white); border-radius: 28px; padding: 28px clamp(18px, 4vw, 40px);
+  background: var(--white); border-radius: 28px; padding: 24px clamp(16px, 3vw, 36px);
   box-shadow: var(--shadow-soft); border: 3px solid var(--purple-light); margin: 26px 0;
 }
 .section-block h2{ font-family: var(--font-display); color: var(--ink); font-size: 1.4rem; margin-top:0; display:flex; align-items:center; gap:10px; }
@@ -149,21 +149,32 @@ body{
 .img-slot .hint{ font-size: .72rem; color: var(--purple-deep); font-weight: 700; background: rgba(255,255,255,.7); padding: 3px 10px; border-radius: 999px; }
 .img-slot.small{ aspect-ratio: 1/1; max-width: 120px; margin: 0 auto 10px; }
 
-/* ---------------- cute table (大表用) ---------------- */
+/* ---------------- cute table (レスポンシブ対応) ---------------- */
 .table-wrapper {
-  overflow-x: auto;
-  border-radius: 16px;
   margin-top: 14px;
 }
 
-.cute-table{ width:100%; min-width: 500px; border-collapse: separate; border-spacing: 0 8px; font-size: .92rem; }
-.cute-table thead th{ font-family: var(--font-display); color: var(--white); background: var(--purple-deep); padding: 12px 16px; text-align:left; }
-.cute-table thead th:first-child{ border-radius: 12px 0 0 12px; }
-.cute-table thead th:last-child{ border-radius: 0 12px 12px 0; }
-.cute-table tbody tr{ background: var(--pink-light); }
-.cute-table tbody td{ padding: 12px 16px; }
-.cute-table tbody td:first-child{ border-radius: 12px 0 0 12px; font-weight:700; color:var(--purple-deep); }
-.cute-table tbody td:last-child{ border-radius: 0 12px 12px 0; }
+.cute-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 8px;
+  font-size: .92rem;
+}
+
+.cute-table thead th {
+  font-family: var(--font-display);
+  color: var(--white);
+  background: var(--purple-deep);
+  padding: 12px 16px;
+  text-align: left;
+}
+
+.cute-table thead th:first-child { border-radius: 12px 0 0 12px; }
+.cute-table thead th:last-child { border-radius: 0 12px 12px 0; }
+.cute-table tbody tr { background: var(--pink-light); }
+.cute-table tbody td { padding: 12px 16px; }
+.cute-table tbody td:first-child { border-radius: 12px 0 0 12px; font-weight:700; color:var(--purple-deep); }
+.cute-table tbody td:last-child { border-radius: 0 12px 12px 0; }
 
 .cute-table code {
   font-family: monospace;
@@ -172,6 +183,7 @@ body{
   padding: 2px 8px;
   border-radius: 6px;
   font-size: 0.85rem;
+  word-break: break-all;
 }
 
 .diamond-name { font-weight: bold; }
@@ -180,6 +192,45 @@ body{
 .diamond-name.yellow { color: #f57f17; }
 .diamond-name.purple { color: #8e24aa; }
 .diamond-name.black { color: #333333; }
+
+/* スマホ表示時 (幅640px以下) の表スタイル調整：1画面にカード型で収める */
+@media (max-width: 640px) {
+  .cute-table, .cute-table thead, .cute-table tbody, .cute-table th, .cute-table td, .cute-table tr {
+    display: block;
+  }
+  .cute-table thead {
+    display: none; /* ヘッダーを非表示 */
+  }
+  .cute-table tbody tr {
+    margin-bottom: 14px;
+    padding: 12px 14px;
+    border-radius: 16px !important;
+    box-shadow: var(--shadow-soft);
+  }
+  .cute-table tbody td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    border-radius: 0 !important;
+    border-bottom: 1px dashed rgba(178, 126, 239, 0.3);
+    font-size: 0.88rem;
+    text-align: right;
+  }
+  .cute-table tbody td:last-child {
+    border-bottom: none;
+  }
+  /* 各項目の見出しを左側に表示 */
+  .cute-table tbody td::before {
+    content: attr(data-label);
+    font-weight: 700;
+    color: var(--purple-deep);
+    font-family: var(--font-display);
+    text-align: left;
+    padding-right: 10px;
+    white-space: nowrap;
+  }
+}
 
 /* ---------------- floating corner mascot ---------------- */
 .floating-mascot{
@@ -203,11 +254,11 @@ body{
 .tag.purple{ background: var(--purple-deep); }
 .formula{
   background:var(--pink-light); padding:14px 18px; border-radius:16px; font-weight:700;
-  color:var(--purple-deep); display:inline-block;
+  color:var(--purple-deep); display:inline-block; width: 100%; text-align: center; font-size: 0.9rem;
 }
 
 @media (max-width: 560px){
-  .nav-blob{ padding: 10px 16px 12px; font-size:.85rem; }
+  .nav-blob{ padding: 8px 14px 10px; font-size:.85rem; }
   .card-grid{ grid-template-columns: 1fr; }
 }
 </style>
@@ -314,7 +365,7 @@ body{
         </div>
       </section>
 
-      <!-- 独立した大きなセクション：ダイヤモンドキャット強化 -->
+      <!-- ダイヤモンドキャット強化セクション -->
       <div class="section-block">
         <h2>💎 ダイヤモンドキャット強化</h2>
         <p><span class="tag purple">me</span> 地中に眠っているカラーダイヤモンドを消費することで、武器に５個の追加強化を付与します。</p>
@@ -325,40 +376,40 @@ body{
               <tr>
                 <th>種類</th>
                 <th>アイテム</th>
-                <th>重み (Base / CR / CD / Elem)</th>
+                <th>重み (Base/CR/CD/Elem)</th>
                 <th>範囲</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td><span class="diamond-name pink">ピンクダイアモンド</span></td>
-                <td><code>minecraft:dirt</code></td>
-                <td>40 / 20 / 20 / 20</td>
-                <td>1.0 〜 5.0</td>
+                <td data-label="種類"><span class="diamond-name pink">ピンクダイアモンド</span></td>
+                <td data-label="アイテム"><code>minecraft:dirt</code></td>
+                <td data-label="重み">40 / 20 / 20 / 20</td>
+                <td data-label="範囲">1.0 〜 5.0</td>
               </tr>
               <tr>
-                <td><span class="diamond-name blue">ブルーダイアモンド</span></td>
-                <td><code>minecraft:dirt</code></td>
-                <td>20 / 40 / 20 / 20</td>
-                <td>1.0 〜 5.0</td>
+                <td data-label="種類"><span class="diamond-name blue">ブルーダイアモンド</span></td>
+                <td data-label="アイテム"><code>minecraft:dirt</code></td>
+                <td data-label="重み">20 / 40 / 20 / 20</td>
+                <td data-label="範囲">1.0 〜 5.0</td>
               </tr>
               <tr>
-                <td><span class="diamond-name yellow">イエローダイアモンド</span></td>
-                <td><code>minecraft:dirt</code></td>
-                <td>20 / 20 / 40 / 20</td>
-                <td>1.0 〜 5.0</td>
+                <td data-label="種類"><span class="diamond-name yellow">イエローダイアモンド</span></td>
+                <td data-label="アイテム"><code>minecraft:dirt</code></td>
+                <td data-label="重み">20 / 20 / 40 / 20</td>
+                <td data-label="範囲">1.0 〜 5.0</td>
               </tr>
               <tr>
-                <td><span class="diamond-name purple">パープルダイアモンド</span></td>
-                <td><code>minecraft:dirt</code></td>
-                <td>20 / 20 / 20 / 40</td>
-                <td>1.0 〜 5.0</td>
+                <td data-label="種類"><span class="diamond-name purple">パープルダイアモンド</span></td>
+                <td data-label="アイテム"><code>minecraft:dirt</code></td>
+                <td data-label="重み">20 / 20 / 20 / 40</td>
+                <td data-label="範囲">1.0 〜 5.0</td>
               </tr>
               <tr>
-                <td><span class="diamond-name black">ブラックダイヤモンド</span></td>
-                <td><code>minecraft:dirt</code></td>
-                <td>25 / 25 / 25 / 25</td>
-                <td>-5.0 〜 15.0</td>
+                <td data-label="種類"><span class="diamond-name black">ブラックダイヤモンド</span></td>
+                <td data-label="アイテム"><code>minecraft:dirt</code></td>
+                <td data-label="重み">25 / 25 / 25 / 25</td>
+                <td data-label="範囲">-5.0 〜 15.0</td>
               </tr>
             </tbody>
           </table>
@@ -371,7 +422,7 @@ body{
       <div class="hero">
         <span class="eyebrow">Mobs</span>
         <h1>🐰 モブ図鑑</h1>
-        <p>このワールドに登場するオリジナルモブたちを紹介します。画像スロットにそれぞれのゆるキャラを貼ってあげてください。</p>
+        <p>このワールドに登場するオリジナルモブたちを紹介します。</p>
       </div>
 
       <section class="card-grid">
@@ -407,7 +458,7 @@ body{
       <div class="hero">
         <span class="eyebrow">Skills</span>
         <h1>✨ スキル紹介</h1>
-        <p>プレイヤーが習得・使用できる特殊アクションをまとめました。クールタイムや効果を書いておくと便利です。</p>
+        <p>プレイヤーが習得・使用できる特殊アクションをまとめました。</p>
       </div>
 
       <section class="card-grid">
@@ -455,10 +506,30 @@ body{
           <table class="cute-table">
             <thead><tr><th>鉱石名</th><th>レア度</th><th>入手バイオーム</th><th>主な用途</th></tr></thead>
             <tbody>
-              <tr><td>ピンクオパール鉱石</td><td>★★☆☆☆</td><td>お花畑</td><td>装飾ブロック・アクセサリー</td></tr>
-              <tr><td>ラベンダークォーツ</td><td>★★★☆☆</td><td>洞窟（深層）</td><td>魔法アイテムの素材</td></tr>
-              <tr><td>ミルキームーンストーン</td><td>★★★★☆</td><td>山岳（夜間限定）</td><td>強化装備の素材</td></tr>
-              <tr><td>キャンディジェム</td><td>★★★★★</td><td>ネザー・激レア</td><td>最上位装備・エンチャント素材</td></tr>
+              <tr>
+                <td data-label="鉱石名">ピンクオパール鉱石</td>
+                <td data-label="レア度">★★☆☆☆</td>
+                <td data-label="入手">お花畑</td>
+                <td data-label="用途">装飾・アクセ</td>
+              </tr>
+              <tr>
+                <td data-label="鉱石名">ラベンダークォーツ</td>
+                <td data-label="レア度">★★★☆☆</td>
+                <td data-label="入手">洞窟（深層）</td>
+                <td data-label="用途">魔法素材</td>
+              </tr>
+              <tr>
+                <td data-label="鉱石名">ミルキームーンストーン</td>
+                <td data-label="レア度">★★★★☆</td>
+                <td data-label="入手">山岳（夜間）</td>
+                <td data-label="用途">強化装備素材</td>
+              </tr>
+              <tr>
+                <td data-label="鉱石名">キャンディジェム</td>
+                <td data-label="レア度">★★★★★</td>
+                <td data-label="入手">ネザー激レア</td>
+                <td data-label="用途">最上位装備</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -506,10 +577,26 @@ body{
           <table class="cute-table">
             <thead><tr><th>攻撃属性</th><th>対象の弱点</th><th>倍率</th></tr></thead>
             <tbody>
-              <tr><td>こおり</td><td>ほのお耐性モブ</td><td>×1.5</td></tr>
-              <tr><td>ほのお</td><td>こおり耐性モブ</td><td>×1.5</td></tr>
-              <tr><td>ひかり</td><td>やみ属性モブ</td><td>×2.0</td></tr>
-              <tr><td>無属性</td><td>すべて</td><td>×1.0</td></tr>
+              <tr>
+                <td data-label="攻撃属性">こおり</td>
+                <td data-label="対象の弱点">ほのお耐性モブ</td>
+                <td data-label="倍率">×1.5</td>
+              </tr>
+              <tr>
+                <td data-label="攻撃属性">ほのお</td>
+                <td data-label="対象の弱点">こおり耐性モブ</td>
+                <td data-label="倍率">×1.5</td>
+              </tr>
+              <tr>
+                <td data-label="攻撃属性">ひかり</td>
+                <td data-label="対象の弱点">やみ属性モブ</td>
+                <td data-label="倍率">×2.0</td>
+              </tr>
+              <tr>
+                <td data-label="攻撃属性">無属性</td>
+                <td data-label="対象の弱点">すべて</td>
+                <td data-label="倍率">×1.0</td>
+              </tr>
             </tbody>
           </table>
         </div>
