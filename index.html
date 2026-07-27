@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ぷちくらふと図鑑 | マイクラアドオン紹介サイト</title>
+<meta name="description" content="手作りマインクラフトアドオンの紹介サイト。システム・モブ・スキル・鉱石・ダメージ演算を、ぷるぷるスライムと一緒にご紹介します。">
+<style>
+/* ==========================================================
+   ぷちくらふと図鑑 - まるごと1ファイル版
+   テーマ: ぱすてるピンク × ぱすてるパープルの「ぷるぷる」ゆるかわ系
+   ========================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=M+PLUS+Rounded+1c:wght@400;500;700&display=swap');
+
+:root{
+  --pink-light:  #FFE6F1;
+  --pink:        #FFB8D9;
+  --pink-deep:   #FF7FB4;
+  --purple-light:#EFE0FF;
+  --purple:      #D6B8F7;
+  --purple-deep: #B27EEF;
+  --cream:       #FFFBFD;
+  --white:       #FFFFFF;
+  --ink:         #5B3A66;
+  --ink-soft:    #8A6B93;
+  --shadow:      0 10px 24px rgba(178, 126, 239, 0.18);
+  --shadow-soft: 0 4px 12px rgba(178, 126, 239, 0.12);
+  --font-display: 'Zen Maru Gothic', sans-serif;
+  --font-body: 'M PLUS Rounded 1c', sans-serif;
+}
+
+*{ box-sizing: border-box; }
+html{ scroll-behavior: smooth; }
+
+body{
+  margin:0;
+  min-height:100vh;
+  font-family: var(--font-body);
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 8% 15%, var(--pink-light) 0%, transparent 45%),
+    radial-gradient(circle at 92% 10%, var(--purple-light) 0%, transparent 40%),
+    radial-gradient(circle at 50% 90%, var(--pink-light) 0%, transparent 50%),
+    var(--cream);
+  background-attachment: fixed;
+  line-height: 1.8;
+}
+
+@media (prefers-reduced-motion: reduce){
+  *{ animation: none !important; transition: none !important; }
+}
+
+.page-wrap{ max-width: 1080px; margin: 0 auto; padding: 24px 20px 60px; position: relative; }
+
+/* ---------------- header / logo ---------------- */
+.site-header{ text-align: center; padding: 18px 10px 8px; }
+
+.logo{
+  display:inline-flex; align-items:center; gap:10px;
+  font-family: var(--font-display); font-weight: 900;
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  color: var(--purple-deep); text-decoration:none; letter-spacing: .02em;
+  background:none; border:none; cursor:pointer; padding:0;
+}
+.logo .logo-slime{ width:44px; height:44px; flex-shrink:0; }
+.logo small{ display:block; font-family: var(--font-body); font-weight: 500; font-size: .5em; color: var(--ink-soft); }
+
+/* ---------------- nav: slime blob buttons ---------------- */
+.nav-blobs{ list-style:none; display:flex; flex-wrap:wrap; justify-content:center; gap: 14px; margin: 22px 0 10px; padding: 0; }
+
+.nav-blob{
+  --blob-color: var(--pink);
+  position:relative; display:flex; align-items:center; gap:8px;
+  padding: 12px 22px 14px;
+  font-family: var(--font-display); font-weight: 700; font-size: .95rem;
+  color: var(--white); text-decoration:none;
+  background: var(--blob-color); border: none;
+  border-radius: 62% 38% 55% 45% / 45% 55% 40% 60%;
+  box-shadow: var(--shadow-soft);
+  transition: transform .25s cubic-bezier(.5,1.8,.5,1), border-radius .25s ease, box-shadow .2s ease;
+  cursor:pointer;
+  font-size: .95rem;
+}
+.nav-blob .emoji{ font-size:1.15em; }
+
+.nav-blob:hover, .nav-blob:focus-visible{
+  transform: scale(1.08, .92) translateY(-2px);
+  border-radius: 45% 55% 40% 60% / 62% 38% 55% 45%;
+  box-shadow: var(--shadow);
+  outline: none;
+}
+.nav-blob:focus-visible{ outline: 3px solid var(--purple-deep); outline-offset: 3px; }
+
+.nav-blob.is-current{ --blob-color: var(--purple-deep); }
+.nav-blob.is-current::after{
+  content:""; position:absolute; bottom:-9px; left:50%; translate: -50% 0;
+  width:6px; height:6px; background: var(--purple-deep); border-radius:50%;
+}
+
+.nav-blob:nth-child(2){ --blob-color: var(--pink-deep); }
+.nav-blob:nth-child(3){ --blob-color: var(--purple); }
+.nav-blob:nth-child(4){ --blob-color: var(--pink); }
+.nav-blob:nth-child(5){ --blob-color: var(--purple-deep); }
+.nav-blob.is-current{ --blob-color: var(--purple-deep) !important; }
+
+/* ---------------- page sections ---------------- */
+.page[hidden]{ display:none; }
+
+/* ---------------- hero ---------------- */
+.hero{ text-align:center; margin: 26px 0 34px; }
+.hero .eyebrow{
+  display:inline-block; font-family: var(--font-display); font-weight: 700; font-size: .8rem;
+  color: var(--purple-deep); background: var(--white); padding: 5px 16px; border-radius: 999px;
+  box-shadow: var(--shadow-soft); margin-bottom: 14px;
+}
+.hero h1{ font-family: var(--font-display); font-weight: 900; font-size: clamp(1.8rem, 4vw, 2.8rem); color: var(--ink); margin: 0 0 12px; }
+.hero p{ max-width: 560px; margin: 0 auto; color: var(--ink-soft); font-size: 1rem; }
+
+/* ---------------- content cards ---------------- */
+.card-grid{ display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px; margin: 20px 0; }
+
+.card{
+  background: var(--white); border-radius: 28px; padding: 22px; box-shadow: var(--shadow-soft);
+  border: 3px solid var(--pink-light);
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+  text-decoration:none; color: inherit; display:block;
+}
+.card:hover{ transform: translateY(-4px); box-shadow: var(--shadow); border-color: var(--purple); }
+.card h3{ font-family: var(--font-display); color: var(--purple-deep); margin: 10px 0 8px; font-size: 1.15rem; display:flex; align-items:center; gap:8px; }
+.card p{ margin:0; color: var(--ink-soft); font-size: .92rem; }
+.card ul{ margin: 10px 0 0; padding-left: 1.2em; color: var(--ink-soft); font-size:.9rem; }
+.card ul li{ margin-bottom: 4px; }
+
+.section-block{
+  background: var(--white); border-radius: 28px; padding: 28px clamp(18px, 4vw, 40px);
+  box-shadow: var(--shadow-soft); border: 3px solid var(--purple-light); margin: 26px 0;
+}
+.section-block h2{ font-family: var(--font-display); color: var(--ink); font-size: 1.4rem; margin-top:0; display:flex; align-items:center; gap:10px; }
+
+/* ---------------- image slot ---------------- */
+.img-slot{
+  position:relative; width:100%; aspect-ratio: 4 / 3; border-radius: 20px;
+  border: 3px dashed var(--purple); background: linear-gradient(135deg, var(--pink-light), var(--purple-light));
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; overflow:hidden; margin-bottom: 12px;
+}
+.img-slot img{ width:100%; height:100%; object-fit: contain; border-radius: 17px; }
+.img-slot .placeholder-slime{ width: 46%; height:46%; opacity:.9; }
+.img-slot .hint{ font-size: .72rem; color: var(--purple-deep); font-weight: 700; background: rgba(255,255,255,.7); padding: 3px 10px; border-radius: 999px; }
+.img-slot.small{ aspect-ratio: 1/1; max-width: 120px; margin: 0 auto 10px; }
+
+/* ---------------- table ---------------- */
+.cute-table{ width:100%; border-collapse: separate; border-spacing: 0 8px; font-size: .92rem; }
+.cute-table thead th{ font-family: var(--font-display); color: var(--white); background: var(--purple-deep); padding: 10px 14px; text-align:left; }
+.cute-table thead th:first-child{ border-radius: 12px 0 0 12px; }
+.cute-table thead th:last-child{ border-radius: 0 12px 12px 0; }
+.cute-table tbody tr{ background: var(--pink-light); }
+.cute-table tbody td{ padding: 12px 14px; }
+.cute-table tbody td:first-child{ border-radius: 12px 0 0 12px; font-weight:700; color:var(--purple-deep); }
+.cute-table tbody td:last-child{ border-radius: 0 12px 12px 0; }
+
+/* ---------------- floating corner mascot ---------------- */
+.floating-mascot{
+  position: fixed; right: clamp(10px, 3vw, 34px); bottom: clamp(10px, 3vw, 34px);
+  width: clamp(64px, 8vw, 96px); z-index: 40; animation: jiggle 2.6s ease-in-out infinite;
+  pointer-events:none; filter: drop-shadow(var(--shadow-soft));
+}
+@keyframes jiggle{
+  0%, 100%{ transform: scale(1,1) translateY(0); }
+  30%{ transform: scale(1.05, .93) translateY(2px); }
+  50%{ transform: scale(.95,1.07) translateY(-4px); }
+  75%{ transform: scale(1.03,.96) translateY(1px); }
+}
+
+/* ---------------- footer ---------------- */
+.site-footer{ text-align:center; margin-top: 50px; padding-top: 24px; border-top: 2px dashed var(--purple-light); color: var(--ink-soft); font-size: .85rem; }
+.site-footer .credit{ font-family: var(--font-display); color: var(--purple-deep); font-weight:700; }
+
+/* ---------------- utility ---------------- */
+.tag{ display:inline-block; font-size:.72rem; font-weight:700; color: var(--white); background: var(--pink-deep); padding: 3px 10px; border-radius: 999px; margin-right:6px; }
+.tag.purple{ background: var(--purple-deep); }
+.formula{
+  background:var(--pink-light); padding:14px 18px; border-radius:16px; font-weight:700;
+  color:var(--purple-deep); display:inline-block;
+}
+
+@media (max-width: 560px){
+  .nav-blob{ padding: 10px 16px 12px; font-size:.85rem; }
+  .card-grid{ grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <header class="site-header">
+    <button class="logo" type="button" data-page="home">
+      <svg class="logo-slime" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs><linearGradient id="slimeGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFB8D9"/><stop offset="100%" stop-color="#D6B8F7"/></linearGradient></defs>
+        <path d="M60,10 C90,10 108,35 108,62 C108,92 86,110 60,110 C34,110 12,92 12,62 C12,35 30,10 60,10 Z" fill="url(#slimeGrad)"/>
+        <circle cx="45" cy="55" r="6" fill="#5B3A66"/><circle cx="75" cy="55" r="6" fill="#5B3A66"/>
+        <circle cx="35" cy="74" r="6" fill="#FF7FB4" opacity="0.5"/><circle cx="85" cy="74" r="6" fill="#FF7FB4" opacity="0.5"/>
+        <path d="M50,68 Q60,76 70,68" stroke="#5B3A66" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </svg>
+      ぷちくらふと図鑑
+      <small>Minecraft Addon Zukan</small>
+    </button>
+
+    <ul class="nav-blobs">
+      <li><button class="nav-blob" type="button" data-page="system"><span class="emoji">🧩</span>システム</button></li>
+      <li><button class="nav-blob" type="button" data-page="mobs"><span class="emoji">🐰</span>モブ</button></li>
+      <li><button class="nav-blob" type="button" data-page="skills"><span class="emoji">✨</span>スキル</button></li>
+      <li><button class="nav-blob" type="button" data-page="ores"><span class="emoji">💎</span>鉱石</button></li>
+      <li><button class="nav-blob" type="button" data-page="damage"><span class="emoji">💥</span>ダメージ演算</button></li>
+    </ul>
+  </header>
+
+  <main>
+    <!-- ============ HOME ============ -->
+    <section class="page" id="page-home" data-page="home">
+      <div class="hero">
+        <span class="eyebrow">Minecraft Addon Fan Site</span>
+        <h1>ぷるぷる、かわいい。<br>手作りマイクラアドオン図鑑</h1>
+        <p>自作のマインクラフトアドオンをまとめて紹介するサイトです。上のボタンから、それぞれのページへぷるんと移動できます。</p>
+      </div>
+
+      <div class="section-block">
+        <div class="img-slot">
+          <svg class="placeholder-slime" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M60,10 C90,10 108,35 108,62 C108,92 86,110 60,110 C34,110 12,92 12,62 C12,35 30,10 60,10 Z" fill="url(#slimeGrad)"/><circle cx="45" cy="55" r="6" fill="#5B3A66"/><circle cx="75" cy="55" r="6" fill="#5B3A66"/></svg>
+          <span class="hint">🖼 ここにメインビジュアル画像を追加してね（推奨 800×600px）</span>
+        </div>
+        <h2>👋 このサイトについて</h2>
+        <p>ここは、自分で作ったマイクラアドオンの内容を整理して紹介するためのページです。それぞれの画像スロットには、お好きなゆるキャラのイラストを貼り付けてください。テキストは自由に書き換えてOKです。</p>
+      </div>
+
+      <section class="card-grid">
+        <a class="card" href="#system" data-page="system">
+          <div class="img-slot small"><svg class="placeholder-slime" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M60,10 C90,10 108,35 108,62 C108,92 86,110 60,110 C34,110 12,92 12,62 C12,35 30,10 60,10 Z" fill="url(#slimeGrad)"/><circle cx="45" cy="55" r="6" fill="#5B3A66"/><circle cx="75" cy="55" r="6" fill="#5B3A66"/></svg></div>
+          <h3>🧩 システム</h3>
+          <p>クラフトや操作まわりの新機能をまとめて紹介します。</p>
+        </a>
+        <a class="card" href="#mobs" data-page="mobs">
+          <div class="img-slot small"><svg class="placeholder-slime" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M60,10 C90,10 108,35 108,62 C108,92 86,110 60,110 C34,110 12,92 12,62 C12,35 30,10 60,10 Z" fill="url(#slimeGrad)"/><circle cx="45" cy="55" r="6" fill="#5B3A66"/><circle cx="75" cy="55" r="6" fill="#5B3A66"/></svg></div>
+          <h3>🐰 モブ</h3>
+          <p>新しく追加したオリジナルモブたちのプロフィール。</p>
+        </a>
+        <a class="card" href="#skills" data-page="skills">
+          <div class="img-slot small"><svg class="placeholder-slime" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M60,10 C90,10 108,35 108,62 C108,92 86,110 60,110 C34,110 12,92 12,62 C12,35 30,10 60,10 Z" fill="url(#slimeGrad)"/><circle cx="45" cy="55" r="6" fill="#5B3A66"/><circle cx="75" cy="55" r="6" fill="#5B3A66"/></svg></div>
+          <h3>✨ スキル</h3>
+          <p>プレイヤーが使える特殊アクションやアビリティ。</p>
+        </a>
+        <a class="card" href="#ores" data-page="ores">
+          <div class="img-slot small"><svg class="placeholder-slime" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M60,10 C90,10 108,35 108,62 C108,92 86,110 60,110 C34,110 12,92 12,62 C12,35 30,10 60,10 Z" fill="url(#slimeGrad)"/><circle cx="45" cy="55" r="6" fill="#5B3A66"/><circle cx="75" cy="55" r="6" fill="#5B3A66"/></svg></div>
+          <h3>💎 鉱石</h3>
+          <p>追加した鉱石の入手方法とレア度の一覧。</p>
+        </a>
+        <a class="card" href="#damage" data-page="damage">
+          <div class="img-slot small"><svg class="placeholder-slime" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M60,10 C90,10 108,35 108,62 C108,92 86,110 60,110 C34,110 12,92 12,62 C12,35 30,10 60,10 Z" fill="url(#slimeGrad)"/><circle cx="45" cy="55" r="6" fill="#5B3A66"/><circle cx="75" cy="55" r="6" fill="#5B3A66"/></svg></div>
+          <h3>💥 ダメージ演算</h3>
+          <p>攻撃力や防御力の計算式をわかりやすく解説。</p>
+        </a>
+      </section>
+    </section>
+
+    <!-- ============ SYSTEM ============ -->
+    <section class="page" id="page-system" data-page="system" hidden>
+      <div class="hero">
+        <span class="eyebrow">System</span>
+        <h1>🧩 システム紹介</h1>
+        <p>クラフトの手順やUI、コマンドまわりなど、遊び方そのものを変えるオリジナル仕組みをまとめています。</p>
+      </div>
+
+      <div class="section-block">
+        <div class="img-slot">
+          <svg class="placeholder-slime" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M60,10 C90,10 108,35 108,62 C108,92 86,110 60,110 C34,110 12,92 12,62 C12,35 30,10 60,10 Z" fill="url(#slimeGrad)"/><circle cx="45" cy="55" r="6" fill="#5B3A66"/><circle cx="75" cy="55" r="6" fill="#5B3A66"/></svg>
+          <span class="hint">🖼 システム全体イメージ画像を追加してね（推奨 800×450px）</span>
+        </div>
+        <h2>⚙️ このアドオンの仕組み</h2>
+        <p>ここに、システム全体のコンセプトや世界観の説明を書きます。「なぜこの仕組みを作ったのか」「プレイヤーにどう遊んでほしいか」を書くのがおすすめです。</p>
+      </div>
+
+      <section class="card-grid">
+        <div class="card">
+          <div class="img-slot small"><svg class="placeholder-slime" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M60,10 C90,10 108,35 108,62 C108,92 86,110 60,110 C34,110 12,92 12,62 C12,35 30,10 60,10 Z" fill="url(#slimeGrad)"/><circle cx="45" cy="55" r="6" fill="#5B3A66"/><circle cx="75" cy="55" r="6" fill="#5B3A66"/></svg></div>
+          <h3>🔨 カスタムクラフト</h3>
+          <p><span class="tag">New</span>新しい作業台とレシピを追加。既存のアイテムと組み合わせて特別な装備を作れます。</p>
+          <ul><li>必要素材：〇〇 × 3</li><li>入手場所：△△の作業台</li></ul>
+        </div>
+        <div class="card">
+          <div class="img-slot small"><svg class="placeholder-slime" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M60,10 C90,10 108,35 108,62 C108,92 86,110 60,110 C34,110 12,92 12,62 C12,35 30,10 60,10 Z" fill="url(#slimeGrad)"/><circle cx="45" cy="55" r="6" fill="#5B3A66"/><circle cx="75" cy="55" r="6" fill="#5B3A66"/></svg></div>
+          <h3>📱 オリジナルUI</h3>
+          <p><span class="tag purple">UI</span>ステータスやアイテム所持数を確認できる、かわいいカスタム画面を追加。</p>
+        </div>
+        <div class="card">
+          <div class="img-slot small"><svg class="placeholder-slime" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M60,10 C90,10 108,35 108,62 C108,92 86,110 60,110 C34,110 12,92 12,62 C12,35 30,10 60,10 Z" fill="url(#slimeGrad)"/><circle cx="45" cy="55" r="6" fill="#5B3A66"/><circle cx="75" cy="55" r="6" fill="#5B3A66"/></svg></div>
+          <h3>💬 コマンド連携</h3>
+          <p>コマンドブロックと連動したイベント発生の仕組みについて説明します。</p>
+        </div>
+      </section>
+    </section>
+
+    <!-- ============ MOBS ============ -->
+    <section class="page" id="page-mobs" data-page="mobs" hidden>
+      <div class="hero">
+        <span class="eyebrow">Mobs</span>
+        <h1>🐰 モブ図鑑</h1>
+        <p>このワールドに登場するオリジナルモブたちを紹介します。画像スロットにそれぞれのゆるキャラを貼ってあげてください。</p>
+      </div>
+
+      <section class="card-grid">
+        <div class="card">
+          <div class="img-slot"><svg class="placeholder-slime" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M60,10 C90,10 108,35 108,62 C108,92 86,110 60,110 C34,110 12,92 12,62 C12,35 30,10 60,10 Z" fill="url(#slimeGrad)"/><circle cx="45" cy="55" r="6" fill="#5B3A66"/><circle cx="75" cy="55" r="6" fill="#5B3A66"/></svg><span class="hint">🖼 モブ画像を追加</span></div>
+          <h3>🩷 パステルスライム</h3>
+          <p><span class="tag">友好的</span>ぷるぷると跳ねる、ピンク色のスライム。プレイヤーに懐きやすく、倒すと「ぷにぷにゼリー」をドロップします。</p>
+          <ul><li>出現場所：お花畑バイオーム</li><li>HP：10　攻撃力：なし</li></ul>
+        </div>
+        <div class="card">
+          <div class="img-slot"><svg class="placeholder-slime" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M60,10 C90,10 108,35 108,62 C108,92 86,110 60,110 C34,110 12,92 12,62 C12,35 30,10 60,10 Z" fill="url(#slimeGrad)"/><circle cx="45" cy="55" r="6" fill="#5B3A66"/><circle cx="75" cy="55" r="6" fill="#5B3A66"/></svg><span class="hint">🖼 モブ画像を追加</span></div>
+          <h3>🐇 ふわふわうさぎ</h3>
+          <p><span class="tag purple">中立</span>夜にだけ現れる不思議なうさぎ。近づくと発光する毛玉をまき散らします。</p>
+          <ul><li>出現場所：森林（夜間限定）</li><li>HP：6　攻撃力：なし</li></ul>
+        </div>
+        <div class="card">
+          <div class="img-slot"><svg class="placeholder-slime" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M60,10 C90,10 108,35 108,62 C108,92 86,110 60,110 C34,110 12,92 12,62 C12,35 30,10 60,10 Z" fill="url(#slimeGrad)"/><circle cx="45" cy="55" r="6" fill="#5B3A66"/><circle cx="75" cy="55" r="6" fill="#5B3A66"/></svg><span class="hint">🖼 モブ画像を追加</span></div>
+          <h3>🔥 げんき火の玉</h3>
+          <p><span class="tag">敵対的</span>ネザーに生息する小さな火の玉モブ。近づくと転がって体当たりしてきます。</p>
+          <ul><li>出現場所：ネザー</li><li>HP：8　攻撃力：3</li></ul>
+        </div>
+        <div class="card">
+          <div class="img-slot"><svg class="placeholder-slime" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M60,10 C90,10 108,35 108,62 C108,92 86,110 60,110 C34,110 12,92 12,62 C12,35 30,10 60,10 Z" fill="url(#slimeGrad)"/><circle cx="45" cy="55" r="6" fill="#5B3A66"/><circle cx="75" cy="55" r="6" fill="#5B3A66"/></svg><span class="hint">🖼 モブ画像を追加</span></div>
+          <h3>🌙 よまわりふくろう</h3>
+          <p><span class="tag purple">中立</span>木の上でじっと様子を見ている、賢いふくろう。話しかけるとヒントをくれます。</p>
+          <ul><li>出現場所：山岳バイオーム</li><li>HP：12　攻撃力：なし</li></ul>
+        </div>
+      </section>
+    </section>
+
+    <!-- ============ SKILLS ============ -->
+    <section class="page" id="page-skills" data-page="skills" hidden>
+      <div class="hero">
+        <span class="eyebrow">Skills</span>
+        <h1>✨ スキル紹介</h1>
+        <p>プレイヤーが習得・使用できる特殊アクションをまとめました。クールタイムや効果を書いておくと便利です。</p>
+      </div>
+
+      <section class="card-grid">
+        <div class="card">
+          <div class="img-slot small"><svg class="placeholder-slime" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M60,10 C90,10 108,35 108,62 C108,92 86,110 60,110 C34,110 12,92 12,62 C12,35 30,10 60,10 Z" fill="url(#slimeGrad)"/><circle cx="45" cy="55" r="6" fill="#5B3A66"/><circle cx="75" cy="55" r="6" fill="#5B3A66"/></svg></div>
+          <h3>❄️ こおりのいき</h3>
+          <p>前方の敵を凍らせて、数秒間動きを止める。範囲攻撃系のスキル。</p>
+          <ul><li>クールタイム：8秒</li><li>消費MP：15</li></ul>
+        </div>
+        <div class="card">
+          <div class="img-slot small"><svg class="placeholder-slime" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M60,10 C90,10 108,35 108,62 C108,92 86,110 60,110 C34,110 12,92 12,62 C12,35 30,10 60,10 Z" fill="url(#slimeGrad)"/><circle cx="45" cy="55" r="6" fill="#5B3A66"/><circle cx="75" cy="55" r="6" fill="#5B3A66"/></svg></div>
+          <h3>🦘 はねジャンプ</h3>
+          <p>通常より高くジャンプでき、落下ダメージを無効化する移動系スキル。</p>
+          <ul><li>クールタイム：3秒</li><li>消費MP：5</li></ul>
+        </div>
+        <div class="card">
+          <div class="img-slot small"><svg class="placeholder-slime" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M60,10 C90,10 108,35 108,62 C108,92 86,110 60,110 C34,110 12,92 12,62 C12,35 30,10 60,10 Z" fill="url(#slimeGrad)"/><circle cx="45" cy="55" r="6" fill="#5B3A66"/><circle cx="75" cy="55" r="6" fill="#5B3A66"/></svg></div>
+          <h3>💗 いやしのはな</h3>
+          <p>足元に花を咲かせ、その場にいる間HPを少しずつ回復する補助スキル。</p>
+          <ul><li>クールタイム：20秒</li><li>消費MP：25</li></ul>
+        </div>
+        <div class="card">
+          <div class="img-slot small"><svg class="placeholder-slime" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M60,10 C90,10 108,35 108,62 C108,92 86,110 60,110 C34,110 12,92 12,62 C12,35 30,10 60,10 Z" fill="url(#slimeGrad)"/><circle cx="45" cy="55" r="6" fill="#5B3A66"/><circle cx="75" cy="55" r="6" fill="#5B3A66"/></svg></div>
+          <h3>🌪 ぷちたつまき</h3>
+          <p>周囲の敵を巻き上げて動きを封じる、群れ相手に強いスキル。</p>
+          <ul><li>クールタイム：15秒</li><li>消費MP：20</li></ul>
+        </div>
+      </section>
+    </section>
+
+    <!-- ============ ORES ============ -->
+    <section class="page" id="page-ores" data-page="ores" hidden>
+      <div class="hero">
+        <span class="eyebrow">Ores</span>
+        <h1>💎 鉱石図鑑</h1>
+        <p>ワールドに追加したオリジナル鉱石の一覧です。入手場所やレア度をひと目で確認できます。</p>
+      </div>
+
+      <div class="section-block">
+        <div class="img-slot">
+          <svg class="placeholder-slime" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M60,10 C90,10 108,35 108,62 C108,92 86,110 60,110 C34,110 12,92 12,62 C12,35 30,10 60,10 Z" fill="url(#slimeGrad)"/><circle cx="45" cy="55" r="6" fill="#5B3A66"/><circle cx="75" cy="55" r="6" fill="#5B3A66"/></svg>
+          <span class="hint">🖼 鉱石まとめ画像を追加してね</span>
+        </div>
+        <h2>⛏️ 鉱石一覧表</h2>
+        <table class="cute-table">
+          <thead><tr><th>鉱石名</th><th>レア度</th><th>入手バイオーム</th><th>主な用途</th></tr></thead>
+          <tbody>
+            <tr><td>ピンクオパール鉱石</td><td>★★☆☆☆</td><td>お花畑</td><td>装飾ブロック・アクセサリー</td></tr>
+            <tr><td>ラベンダークォーツ</td><td>★★★☆☆</td><td>洞窟（深層）</td><td>魔法アイテムの素材</td></tr>
+            <tr><td>ミルキームーンストーン</td><td>★★★★☆</td><td>山岳（夜間限定）</td><td>強化装備の素材</td></tr>
+            <tr><td>キャンディジェム</td><td>★★★★★</td><td>ネザー・激レア</td><td>最上位装備・エンチャント素材</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <section class="card-grid">
+        <div class="card">
+          <div class="img-slot small"><svg class="placeholder-slime" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M60,10 C90,10 108,35 108,62 C108,92 86,110 60,110 C34,110 12,92 12,62 C12,35 30,10 60,10 Z" fill="url(#slimeGrad)"/><circle cx="45" cy="55" r="6" fill="#5B3A66"/><circle cx="75" cy="55" r="6" fill="#5B3A66"/></svg></div>
+          <h3>💗 ピンクオパール鉱石</h3>
+          <p>お花畑バイオームの浅い地層で見つかる、やわらかい輝きの鉱石。</p>
+        </div>
+        <div class="card">
+          <div class="img-slot small"><svg class="placeholder-slime" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M60,10 C90,10 108,35 108,62 C108,92 86,110 60,110 C34,110 12,92 12,62 C12,35 30,10 60,10 Z" fill="url(#slimeGrad)"/><circle cx="45" cy="55" r="6" fill="#5B3A66"/><circle cx="75" cy="55" r="6" fill="#5B3A66"/></svg></div>
+          <h3>💜 ラベンダークォーツ</h3>
+          <p>深層の洞窟でまれに見つかる、紫色の透明な鉱石。魔法アイテムの核として使えます。</p>
+        </div>
+        <div class="card">
+          <div class="img-slot small"><svg class="placeholder-slime" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M60,10 C90,10 108,35 108,62 C108,92 86,110 60,110 C34,110 12,92 12,62 C12,35 30,10 60,10 Z" fill="url(#slimeGrad)"/><circle cx="45" cy="55" r="6" fill="#5B3A66"/><circle cx="75" cy="55" r="6" fill="#5B3A66"/></svg></div>
+          <h3>🌙 ミルキームーンストーン</h3>
+          <p>夜だけ山岳バイオームに現れる、月光のような輝きを持つ貴重な鉱石。</p>
+        </div>
+      </section>
+    </section>
+
+    <!-- ============ DAMAGE ============ -->
+    <section class="page" id="page-damage" data-page="damage" hidden>
+      <div class="hero">
+        <span class="eyebrow">Damage Calculation</span>
+        <h1>💥 ダメージ演算のしくみ</h1>
+        <p>攻撃力・防御力・属性相性から、実際に与えるダメージがどう決まるのかを解説します。</p>
+      </div>
+
+      <div class="section-block">
+        <div class="img-slot">
+          <svg class="placeholder-slime" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M60,10 C90,10 108,35 108,62 C108,92 86,110 60,110 C34,110 12,92 12,62 C12,35 30,10 60,10 Z" fill="url(#slimeGrad)"/><circle cx="45" cy="55" r="6" fill="#5B3A66"/><circle cx="75" cy="55" r="6" fill="#5B3A66"/></svg>
+          <span class="hint">🖼 計算式イメージ画像を追加してね</span>
+        </div>
+        <h2>🧮 基本計算式</h2>
+        <p class="formula">最終ダメージ = (攻撃力 − 防御力 ÷ 2) × 属性倍率 × クリティカル倍率</p>
+        <p>攻撃力から防御力の半分を差し引いた値をベースに、属性の相性とクリティカル判定を掛け合わせて最終的なダメージを算出します。最低ダメージは 1 として扱います。</p>
+      </div>
+
+      <div class="section-block">
+        <h2>🔥 属性倍率の一覧</h2>
+        <table class="cute-table">
+          <thead><tr><th>攻撃属性</th><th>対象の弱点</th><th>倍率</th></tr></thead>
+          <tbody>
+            <tr><td>こおり</td><td>ほのお耐性モブ</td><td>×1.5</td></tr>
+            <tr><td>ほのお</td><td>こおり耐性モブ</td><td>×1.5</td></tr>
+            <tr><td>ひかり</td><td>やみ属性モブ</td><td>×2.0</td></tr>
+            <tr><td>無属性</td><td>すべて</td><td>×1.0</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <section class="card-grid">
+        <div class="card">
+          <div class="img-slot small"><svg class="placeholder-slime" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M60,10 C90,10 108,35 108,62 C108,92 86,110 60,110 C34,110 12,92 12,62 C12,35 30,10 60,10 Z" fill="url(#slimeGrad)"/><circle cx="45" cy="55" r="6" fill="#5B3A66"/><circle cx="75" cy="55" r="6" fill="#5B3A66"/></svg></div>
+          <h3>🎯 クリティカル判定</h3>
+          <p>基本発生率10%。会心の一撃時はダメージが×1.8倍になります。</p>
+        </div>
+        <div class="card">
+          <div class="img-slot small"><svg class="placeholder-slime" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M60,10 C90,10 108,35 108,62 C108,92 86,110 60,110 C34,110 12,92 12,62 C12,35 30,10 60,10 Z" fill="url(#slimeGrad)"/><circle cx="45" cy="55" r="6" fill="#5B3A66"/><circle cx="75" cy="55" r="6" fill="#5B3A66"/></svg></div>
+          <h3>🛡 防御力の効果</h3>
+          <p>防御力は「防御力 ÷ 2」の値だけ攻撃力を軽減します。防具を組み合わせて調整しましょう。</p>
+        </div>
+        <div class="card">
+          <div class="img-slot small"><svg class="placeholder-slime" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M60,10 C90,10 108,35 108,62 C108,92 86,110 60,110 C34,110 12,92 12,62 C12,35 30,10 60,10 Z" fill="url(#slimeGrad)"/><circle cx="45" cy="55" r="6" fill="#5B3A66"/><circle cx="75" cy="55" r="6" fill="#5B3A66"/></svg></div>
+          <h3>📉 最低保証ダメージ</h3>
+          <p>計算結果が0以下になった場合でも、最低1ダメージは必ず与えられます。</p>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p class="credit">ぷちくらふと図鑑</p>
+    <p>このサイトは Minecraft の非公式ファンコンテンツです。Mojang / Microsoft とは関係ありません。</p>
+  </footer>
+
+  <svg class="floating-mascot" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs><linearGradient id="slimeGradFloat" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FF9FCB"/><stop offset="100%" stop-color="#B27EEF"/></linearGradient></defs>
+    <path d="M60,10 C90,10 108,35 108,62 C108,92 86,110 60,110 C34,110 12,92 12,62 C12,35 30,10 60,10 Z" fill="url(#slimeGradFloat)"/>
+    <circle cx="45" cy="55" r="6" fill="#5B3A66"/><circle cx="75" cy="55" r="6" fill="#5B3A66"/>
+    <circle cx="35" cy="74" r="6" fill="#fff" opacity="0.5"/><circle cx="85" cy="74" r="6" fill="#fff" opacity="0.5"/>
+    <path d="M50,68 Q60,76 70,68" stroke="#5B3A66" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </svg>
+
+</div>
+
+<script>
+(function(){
+  var pages = document.querySelectorAll('.page');
+  var navButtons = document.querySelectorAll('[data-page]');
+
+  function showPage(name){
+    if (!document.getElementById('page-' + name)) name = 'home';
+    pages.forEach(function(p){
+      p.hidden = (p.dataset.page !== name);
+    });
+    navButtons.forEach(function(b){
+      if (b.classList.contains('nav-blob')) {
+        b.classList.toggle('is-current', b.dataset.page === name);
+      }
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (history.replaceState) history.replaceState(null, '', name === 'home' ? '#' : '#' + name);
+  }
+
+  navButtons.forEach(function(el){
+    el.addEventListener('click', function(e){
+      e.preventDefault();
+      showPage(el.dataset.page);
+    });
+  });
+
+  window.addEventListener('hashchange', function(){
+    showPage(location.hash.replace('#', '') || 'home');
+  });
+
+  showPage(location.hash.replace('#', '') || 'home');
+})();
+</script>
+</body>
+</html>
