@@ -150,63 +150,28 @@ body{
 .img-slot.small{ aspect-ratio: 1/1; max-width: 120px; margin: 0 auto 10px; }
 
 /* ---------------- cute table (大表用) ---------------- */
-.cute-table{ width:100%; border-collapse: separate; border-spacing: 0 8px; font-size: .92rem; }
-.cute-table thead th{ font-family: var(--font-display); color: var(--white); background: var(--purple-deep); padding: 10px 14px; text-align:left; }
+.table-wrapper {
+  overflow-x: auto;
+  border-radius: 16px;
+  margin-top: 14px;
+}
+
+.cute-table{ width:100%; min-width: 500px; border-collapse: separate; border-spacing: 0 8px; font-size: .92rem; }
+.cute-table thead th{ font-family: var(--font-display); color: var(--white); background: var(--purple-deep); padding: 12px 16px; text-align:left; }
 .cute-table thead th:first-child{ border-radius: 12px 0 0 12px; }
 .cute-table thead th:last-child{ border-radius: 0 12px 12px 0; }
 .cute-table tbody tr{ background: var(--pink-light); }
-.cute-table tbody td{ padding: 12px 14px; }
+.cute-table tbody td{ padding: 12px 16px; }
 .cute-table tbody td:first-child{ border-radius: 12px 0 0 12px; font-weight:700; color:var(--purple-deep); }
 .cute-table tbody td:last-child{ border-radius: 0 12px 12px 0; }
 
-/* ---------------- diamond table (カード内テーブル用スタイル) ---------------- */
-.diamond-table-wrapper {
-  margin-top: 14px;
-  overflow-x: auto;
-  border-radius: 16px;
-  border: 2px solid var(--purple-light);
-  background: var(--white);
-  -webkit-overflow-scrolling: touch;
-}
-
-.diamond-table {
-  width: 100%;
-  min-width: 360px; /* 横崩れを防ぐ最小幅 */
-  border-collapse: collapse;
-  font-size: 0.78rem;
-  text-align: left;
-}
-
-.diamond-table th {
-  background: var(--purple-deep);
-  color: var(--white);
-  font-family: var(--font-display);
-  padding: 8px 10px;
-  white-space: nowrap;
-}
-
-.diamond-table td {
-  padding: 8px 10px;
-  border-bottom: 1px solid var(--pink-light);
-  white-space: nowrap;
-  color: var(--ink);
-}
-
-.diamond-table tr:last-child td {
-  border-bottom: none;
-}
-
-.diamond-table tr:nth-child(even) {
-  background-color: #faf4ff;
-}
-
-.diamond-table code {
+.cute-table code {
   font-family: monospace;
-  background: var(--pink-light);
+  background: rgba(255, 255, 255, 0.7);
   color: var(--ink);
-  padding: 2px 6px;
+  padding: 2px 8px;
   border-radius: 6px;
-  font-size: 0.75rem;
+  font-size: 0.85rem;
 }
 
 .diamond-name { font-weight: bold; }
@@ -347,59 +312,58 @@ body{
           <h3>キャット強化</h3>
           <p><span class="tag purple">wake</span>基礎攻撃力倍率、会心率、会心ダメージ増加率、属性、属性値をランダムに抽選します</p>
         </div>
-
-        <div class="card">
-          <div class="img-slot small"><img src="images/cat.png" alt="ねこのイラスト"></div>
-          <h3>ダイヤモンドキャット強化</h3>
-          <p><span class="tag purple">me</span>地中に眠っているカラーダイヤモンドを消費することで武器に５個の追加強化を付与します。</p>
-
-          <!-- ダイヤモンド一覧テーブル -->
-          <div class="diamond-table-wrapper">
-            <table class="diamond-table">
-              <thead>
-                <tr>
-                  <th>種類</th>
-                  <th>アイテム</th>
-                  <th>重み (Base/CR/CD/Elem)</th>
-                  <th>範囲</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><span class="diamond-name pink">ピンクダイアモンド</span></td>
-                  <td><code>minecraft:dirt</code></td>
-                  <td>40 / 20 / 20 / 20</td>
-                  <td>1.0 〜 5.0</td>
-                </tr>
-                <tr>
-                  <td><span class="diamond-name blue">ブルーダイアモンド</span></td>
-                  <td><code>minecraft:dirt</code></td>
-                  <td>20 / 40 / 20 / 20</td>
-                  <td>1.0 〜 5.0</td>
-                </tr>
-                <tr>
-                  <td><span class="diamond-name yellow">イエローダイアモンド</span></td>
-                  <td><code>minecraft:dirt</code></td>
-                  <td>20 / 20 / 40 / 20</td>
-                  <td>1.0 〜 5.0</td>
-                </tr>
-                <tr>
-                  <td><span class="diamond-name purple">パープルダイアモンド</span></td>
-                  <td><code>minecraft:dirt</code></td>
-                  <td>20 / 20 / 20 / 40</td>
-                  <td>1.0 〜 5.0</td>
-                </tr>
-                <tr>
-                  <td><span class="diamond-name black">ブラックダイヤモンド</span></td>
-                  <td><code>minecraft:dirt</code></td>
-                  <td>25 / 25 / 25 / 25</td>
-                  <td>-5.0 〜 15.0</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
       </section>
+
+      <!-- 独立した大きなセクション：ダイヤモンドキャット強化 -->
+      <div class="section-block">
+        <h2>💎 ダイヤモンドキャット強化</h2>
+        <p><span class="tag purple">me</span> 地中に眠っているカラーダイヤモンドを消費することで、武器に５個の追加強化を付与します。</p>
+        
+        <div class="table-wrapper">
+          <table class="cute-table">
+            <thead>
+              <tr>
+                <th>種類</th>
+                <th>アイテム</th>
+                <th>重み (Base / CR / CD / Elem)</th>
+                <th>範囲</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="diamond-name pink">ピンクダイアモンド</span></td>
+                <td><code>minecraft:dirt</code></td>
+                <td>40 / 20 / 20 / 20</td>
+                <td>1.0 〜 5.0</td>
+              </tr>
+              <tr>
+                <td><span class="diamond-name blue">ブルーダイアモンド</span></td>
+                <td><code>minecraft:dirt</code></td>
+                <td>20 / 40 / 20 / 20</td>
+                <td>1.0 〜 5.0</td>
+              </tr>
+              <tr>
+                <td><span class="diamond-name yellow">イエローダイアモンド</span></td>
+                <td><code>minecraft:dirt</code></td>
+                <td>20 / 20 / 40 / 20</td>
+                <td>1.0 〜 5.0</td>
+              </tr>
+              <tr>
+                <td><span class="diamond-name purple">パープルダイアモンド</span></td>
+                <td><code>minecraft:dirt</code></td>
+                <td>20 / 20 / 20 / 40</td>
+                <td>1.0 〜 5.0</td>
+              </tr>
+              <tr>
+                <td><span class="diamond-name black">ブラックダイヤモンド</span></td>
+                <td><code>minecraft:dirt</code></td>
+                <td>25 / 25 / 25 / 25</td>
+                <td>-5.0 〜 15.0</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </section>
 
     <!-- ============ MOBS ============ -->
@@ -487,15 +451,17 @@ body{
           <img src="images/cat.png" alt="ねこのイラスト">
         </div>
         <h2>⛏️ 鉱石一覧表</h2>
-        <table class="cute-table">
-          <thead><tr><th>鉱石名</th><th>レア度</th><th>入手バイオーム</th><th>主な用途</th></tr></thead>
-          <tbody>
-            <tr><td>ピンクオパール鉱石</td><td>★★☆☆☆</td><td>お花畑</td><td>装飾ブロック・アクセサリー</td></tr>
-            <tr><td>ラベンダークォーツ</td><td>★★★☆☆</td><td>洞窟（深層）</td><td>魔法アイテムの素材</td></tr>
-            <tr><td>ミルキームーンストーン</td><td>★★★★☆</td><td>山岳（夜間限定）</td><td>強化装備の素材</td></tr>
-            <tr><td>キャンディジェム</td><td>★★★★★</td><td>ネザー・激レア</td><td>最上位装備・エンチャント素材</td></tr>
-          </tbody>
-        </table>
+        <div class="table-wrapper">
+          <table class="cute-table">
+            <thead><tr><th>鉱石名</th><th>レア度</th><th>入手バイオーム</th><th>主な用途</th></tr></thead>
+            <tbody>
+              <tr><td>ピンクオパール鉱石</td><td>★★☆☆☆</td><td>お花畑</td><td>装飾ブロック・アクセサリー</td></tr>
+              <tr><td>ラベンダークォーツ</td><td>★★★☆☆</td><td>洞窟（深層）</td><td>魔法アイテムの素材</td></tr>
+              <tr><td>ミルキームーンストーン</td><td>★★★★☆</td><td>山岳（夜間限定）</td><td>強化装備の素材</td></tr>
+              <tr><td>キャンディジェム</td><td>★★★★★</td><td>ネザー・激レア</td><td>最上位装備・エンチャント素材</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
 
       <section class="card-grid">
@@ -536,15 +502,17 @@ body{
 
       <div class="section-block">
         <h2>🔥 属性倍率の一覧</h2>
-        <table class="cute-table">
-          <thead><tr><th>攻撃属性</th><th>対象の弱点</th><th>倍率</th></tr></thead>
-          <tbody>
-            <tr><td>こおり</td><td>ほのお耐性モブ</td><td>×1.5</td></tr>
-            <tr><td>ほのお</td><td>こおり耐性モブ</td><td>×1.5</td></tr>
-            <tr><td>ひかり</td><td>やみ属性モブ</td><td>×2.0</td></tr>
-            <tr><td>無属性</td><td>すべて</td><td>×1.0</td></tr>
-          </tbody>
-        </table>
+        <div class="table-wrapper">
+          <table class="cute-table">
+            <thead><tr><th>攻撃属性</th><th>対象の弱点</th><th>倍率</th></tr></thead>
+            <tbody>
+              <tr><td>こおり</td><td>ほのお耐性モブ</td><td>×1.5</td></tr>
+              <tr><td>ほのお</td><td>こおり耐性モブ</td><td>×1.5</td></tr>
+              <tr><td>ひかり</td><td>やみ属性モブ</td><td>×2.0</td></tr>
+              <tr><td>無属性</td><td>すべて</td><td>×1.0</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
 
       <section class="card-grid">
